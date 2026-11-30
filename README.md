@@ -207,6 +207,13 @@ pnpm --filter @spirit/api test          # creates/migrates spirit_test, then run
 To use another database, set `TEST_DATABASE_URL`, e.g.
 `TEST_DATABASE_URL=postgresql://spirit:spirit@localhost:5432/spirit_test`.
 
+Smart contract tests need no database or network: they run the Tolk contracts in the
+local TON emulator (`@ton/sandbox`). See [packages/contracts/README.md](packages/contracts/README.md).
+
+```bash
+pnpm --filter @spirit/contracts test    # compiles .tolk, then runs Vitest
+```
+
 CI (`.github/workflows/ci.yml`) runs on every pull request and on pushes to `master`:
 install, Prisma generate, API typecheck, build of all packages and `pnpm test` against a
 Postgres service container. Lint is not in CI yet because the repo has no ESLint config.
