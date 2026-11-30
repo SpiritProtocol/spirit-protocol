@@ -1,0 +1,38 @@
+name: Deploy registry to testnet
+
+# Manual only: Actions → "Deploy registry to testnet" → Run workflow.
+# Needs repository secrets TON_SERVICE_WALLET_MNEMONIC and (optional) TON_API_KEY.
+on:
+  workflow_dispatch:
+    inputs:
+      metadata_base_url:
+        description: "Metadata base URL, e.g. https://<api-host>/metadata/"
+        required: true
+      wallet_version:
+        description: "Service wallet version"
+        type: choice
+        options: [v5, v4]
+        default: v5
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Compile and test contracts
+        run: pnpm --filter @spirit/contracts test
+      - name: Deploy SpiritRegistry
+        run: pnpm --filter @spirit/contracts deploy:testnet
+        env:
+          TON_NETWORK: testnet
+          TON_SERVICE_WALLET_MNEMONIC: ${{ secrets.TON_SERVICE_WALLET_MNEMONIC }}
+          TON_API_KEY: ${{ secrets.TON_API_KEY }}
+          SPIRIT_METADATA_BASE_URL: ${{ inputs.metadata_base_url }}
+          TON_WALLET_VERSION: ${{ inputs.wallet_version }}
