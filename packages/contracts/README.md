@@ -15,6 +15,7 @@ TON smart contracts of release v1.2.0, written in [Tolk](https://docs.ton.org/la
 pnpm --filter @spirit/contracts build      # compile .tolk → build/*.json (gitignored)
 pnpm --filter @spirit/contracts test       # compile + Vitest in the @ton/sandbox emulator
 pnpm --filter @spirit/contracts typecheck
+pnpm --filter @spirit/contracts wallet:new     # new testnet service wallet (prints 24 words + address)
 ```
 
 Tooling: `@ton/tolk-js` (the official Tolk compiler as WASM) + `@ton/sandbox` + Vitest, the same
@@ -55,8 +56,14 @@ The backend can rebuild the chain from the external messages and compare it with
 
 The service wallet of Spirit becomes the registry authority and the first verifier.
 
-1. Create a wallet in Tonkeeper with testnet mode on (W5 by default) and get test TON from the
-   testnet faucet bot (at least 0.6 TON).
+1. Create the service wallet locally (no wallet app needed) and fund it:
+   ```bash
+   pnpm --filter @spirit/contracts wallet:new
+   ```
+   It prints 24 words and a testnet address (`0Q…`). Keep the words in a password manager,
+   send the address to the faucet bot [@testgiver_ton_bot](https://t.me/testgiver_ton_bot)
+   (2 test TON, once an hour). A Tonkeeper testnet wallet works too if your Tonkeeper
+   version still offers testnet.
 2. Choose one way to run the deploy:
    - **GitHub Actions (recommended):** add the repository secret `TON_SERVICE_WALLET_MNEMONIC`
      (24 words) and optionally `TON_API_KEY` (toncenter testnet key), then run

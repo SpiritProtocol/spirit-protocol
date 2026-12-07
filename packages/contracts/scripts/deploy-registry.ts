@@ -11,13 +11,12 @@
  * The mnemonic is read from the environment only and never written anywhere.
  */
 import { internal, SendMode, toNano } from "@ton/core";
-import { mnemonicToPrivateKey } from "@ton/crypto";
-import { TonClient, WalletContractV4, WalletContractV5R1 } from "@ton/ton";
+import { TonClient } from "@ton/ton";
 import { loadCode } from "../wrappers/code.js";
 import { SpiritRegistry } from "../wrappers/SpiritRegistry.js";
+import { serviceWalletFromMnemonic } from "./service-wallet.js";
 
 const TESTNET_ENDPOINT = "https://testnet.toncenter.com/api/v2/jsonRPC";
-const TESTNET_GLOBAL_ID = -3;
 const DEPLOY_VALUE = toNano("0.5");
 
 function requireEnv(name: string): string {
@@ -38,16 +37,7 @@ async function main() {
   }
   const metadataBaseUrl = requireEnv("SPIRIT_METADATA_BASE_URL").replace(/\/?$/, "/");
   const mnemonic = requireEnv("TON_SERVICE_WALLET_MNEMONIC").split(/\s+/);
-  const keys = await mnemonicToPrivateKey(mnemonic);
-
-  // Tonkeeper creates W5 (v5r1) wallets by default; set TON_WALLET_VERSION=v4 for older ones.
-  const wallet =
-    process.env.TON_WALLET_VERSION === "v4"
-      ? WalletContractV4.create({ workchain: 0, publicKey: keys.publicKey })
-      : WalletContractV5R1.create({
-          publicKey: keys.publicKey,
-          walletId: { networkGlobalId: TESTNET_GLOBAL_ID },
-        });
+  const { keys, wallet } = await serviceWalletFromMnemonic(mnemonic);
 
   const client = new TonClient({ endpoint, apiKey: process.env.TON_API_KEY });
   const walletContract = client.open(wallet);
