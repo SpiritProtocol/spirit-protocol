@@ -114,6 +114,30 @@ resolves.)
 - Do **not** set `TELEGRAM_BOT_TOKEN` yet: with a token present the API enforces
   Telegram HMAC even in `dev` mode, which breaks the plain-browser preview.
 
+### `api`: on-chain passports (release v1.2.0, testnet)
+
+With `BLOCKCHAIN_MODE=mock` (default) passports are simulated. To mint real passports
+on TON testnet, set on `api`:
+
+| Key                           | Value                                                          |
+|-------------------------------|----------------------------------------------------------------|
+| `BLOCKCHAIN_MODE`             | `real`                                                         |
+| `PUBLIC_API_URL`              | `https://` + `api`'s domain; must match the registry metadata URL |
+| `SPIRIT_REGISTRY_ADDRESS`     | registry address printed by the deploy (`kQ…`)                 |
+| `TON_SERVICE_WALLET_MNEMONIC` | 24 words of the service wallet (Railway secret only)           |
+| `TON_API_KEY`                 | toncenter testnet key from @tonapibot                          |
+| `TON_WALLET_VERSION`          | `v5` (default) or `v4`                                         |
+
+- Deploy the registry first: `packages/contracts/README.md`, "Deploy to testnet".
+  Its metadata base URL must be `${PUBLIC_API_URL}/metadata/`.
+- The API runs a background worker (`CHAIN_WORKER_ENABLED=true` by default) that
+  sends queued mints one at a time, confirms them and re-reads passport owners
+  every 5 minutes. Run a single `api` replica: two workers would share one wallet.
+- Before switching to `real`, set `TELEGRAM_AUTH_MODE=strict` and change
+  `ADMIN_DEFAULT_PASSWORD`: with real wallets, `dev` auth lets anyone act as
+  another user.
+- Each mint costs about 0.07 test TON (0.05 stays on the passport for storage).
+
 ### `web`
 
 | Key            | Value                                                |

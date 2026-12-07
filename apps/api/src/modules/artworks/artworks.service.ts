@@ -4,6 +4,8 @@ import { AppError } from "../../lib/errors.js";
 import { generateSpiritId } from "../../lib/ids.js";
 import { artworkInclude, toArtworkDetailDto, toArtworkSummaryDto, type ArtworkWithRelations } from "../../mappers.js";
 import type { BlockchainService } from "../../services/blockchain/index.js";
+import { toRawTonAddress } from "../../lib/ton-address.js";
+import type { PassportsService } from "../passports/passports.service.js";
 import type { ProvenanceService } from "../provenance/provenance.service.js";
 
 export interface ArtworkListFilters {
@@ -17,6 +19,7 @@ export class ArtworksService {
     private readonly prisma: PrismaClient,
     private readonly provenance: ProvenanceService,
     private readonly blockchain: BlockchainService,
+    private readonly passports: PassportsService,
   ) {}
 
   async create(input: CreateArtworkInput, actorId: string): Promise<ArtworkDetailDto> {
@@ -32,6 +35,7 @@ export class ArtworksService {
         dimensions: input.dimensions,
         description: input.description,
         value: input.value,
+        artistWalletAddress: input.artistWalletAddress ? toRawTonAddress(input.artistWalletAddress) : null,
         status: "DRAFT",
         currentOwnerId: input.ownerId ?? null,
         createdById: actorId,
@@ -66,6 +70,7 @@ export class ArtworksService {
         dimensions: input.dimensions,
         description: input.description,
         value: input.value,
+        artistWalletAddress: input.artistWalletAddress ? toRawTonAddress(input.artistWalletAddress) : undefined,
         ...(input.images
           ? { images: { deleteMany: {}, create: input.images.map((url, sortOrder) => ({ url, sortOrder })) } }
           : {}),
@@ -73,7 +78,9 @@ export class ArtworksService {
       include: artworkInclude,
     });
 
-    return this.toDetail(artwork);
+    if (input.artistWalletAddress) await this.passports.onArtistWalletChanged(id);
+
+    return this.toDetail(await this.prisma.artwork.findUniqueOrThrow({ where: { id }, include: artworkInclude }));
   }
 
   async list(filters: ArtworkListFilters): Promise<ArtworkSummaryDto[]> {

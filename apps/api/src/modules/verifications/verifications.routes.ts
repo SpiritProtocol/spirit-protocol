@@ -37,7 +37,7 @@ export async function verificationsRoutes(fastify: FastifyInstance) {
     async (request, reply) => {
       const { id } = z.object({ id: z.string().uuid() }).parse(request.params);
       const body = reviewVerificationSchema.parse(request.body ?? {});
-      const result = await verifications.approve(id, request.currentUser!.sub, body.notes);
+      const result = await verifications.approve(id, request.currentUser!.sub, body.notes, { requestPassport: true });
       return reply.send(result);
     },
   );

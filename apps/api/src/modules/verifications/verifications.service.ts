@@ -3,6 +3,7 @@ import type { UserRole, VerificationRecordDto } from "@spirit/shared";
 import { AppError } from "../../lib/errors.js";
 import { toVerificationRecordDto } from "../../mappers.js";
 import type { HardwareVerificationService } from "../../services/hardware-verification/index.js";
+import type { PassportsService } from "../passports/passports.service.js";
 import type { ProvenanceService } from "../provenance/provenance.service.js";
 
 export class VerificationsService {
@@ -10,6 +11,7 @@ export class VerificationsService {
     private readonly prisma: PrismaClient,
     private readonly provenance: ProvenanceService,
     private readonly hardwareVerification: HardwareVerificationService,
+    private readonly passports: PassportsService,
   ) {}
 
   /** Kicks off verification: simulates an NFC tap/scan, records the result, and moves the artwork into review. */
@@ -54,7 +56,17 @@ export class VerificationsService {
     return toVerificationRecordDto(record);
   }
 
-  async approve(verificationId: string, actorId: string, notes?: string): Promise<VerificationRecordDto> {
+  /**
+   * Approves the verification. With `requestPassport` (the admin approval flow) the
+   * on-chain passport is queued too; demo data and starter collections skip it so they
+   * do not spend testnet TON.
+   */
+  async approve(
+    verificationId: string,
+    actorId: string,
+    notes?: string,
+    options: { requestPassport?: boolean } = {},
+  ): Promise<VerificationRecordDto> {
     const record = await this.requireInReview(verificationId);
 
     const updated = await this.prisma.verificationRecord.update({
@@ -76,6 +88,8 @@ export class VerificationsService {
       actorId,
       metadata: { chipId: scan?.chipId ?? null, notes: notes ?? null },
     });
+
+    if (options.requestPassport) await this.passports.requestMint(record.artworkId);
 
     return toVerificationRecordDto(updated);
   }

@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 #
 # API image. Build context is the repo root (needs the pnpm workspace files
-# and packages/shared).
+# and packages/shared, packages/contracts).
 #
 #   docker build -f apps/api/Dockerfile -t spirit-api .
 
@@ -20,9 +20,11 @@ FROM base AS build
 COPY pnpm-lock.yaml pnpm-workspace.yaml package.json tsconfig.base.json ./
 COPY apps/api/package.json apps/api/
 COPY packages/shared/package.json packages/shared/
+COPY packages/contracts/package.json packages/contracts/
 RUN pnpm install --frozen-lockfile
 COPY apps/api apps/api
 COPY packages/shared packages/shared
+COPY packages/contracts packages/contracts
 RUN pnpm --filter @spirit/api exec prisma generate \
   && pnpm --filter @spirit/api build
 
@@ -32,6 +34,7 @@ ENV NODE_ENV=production
 COPY pnpm-lock.yaml pnpm-workspace.yaml package.json ./
 COPY apps/api/package.json apps/api/
 COPY packages/shared/package.json packages/shared/
+COPY packages/contracts/package.json packages/contracts/
 RUN pnpm install --frozen-lockfile --prod --filter "@spirit/api..."
 COPY apps/api/prisma apps/api/prisma
 RUN pnpm --filter @spirit/api exec prisma generate
