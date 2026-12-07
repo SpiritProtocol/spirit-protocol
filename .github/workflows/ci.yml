@@ -52,6 +52,10 @@ jobs:
       - name: Typecheck API
         run: pnpm --filter @spirit/api typecheck
 
+      # Contract tests run in the local TON emulator (@ton/sandbox), no network.
+      - name: Typecheck contracts
+        run: pnpm --filter @spirit/contracts typecheck
+
       - name: Build all packages
         run: pnpm build
 
