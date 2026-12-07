@@ -40,6 +40,16 @@ enum ProvenanceEventType {
   OWNERSHIP_TRANSFERRED
   SOLD
   DEMO_RESET
+  PASSPORT_MINTED
+}
+
+/// On-chain Digital Artwork Passport, independent of artwork, verification and ownership status.
+enum ChainStatus {
+  NOT_MINTED
+  AWAITING_WALLET
+  MINTING
+  MINTED
+  FAILED
 }
 
 enum ListingStatus {
@@ -71,6 +81,8 @@ model User {
   passwordHash String?
   /// Set once, when the starter collection is granted; guards against granting it twice.
   starterCollectionGrantedAt DateTime?
+  /// TON wallet in raw form (`0:<hex>`); linked via ton_proof (release v1.2.0, step 5).
+  walletAddress String?  @unique
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 
@@ -100,6 +112,28 @@ model Artwork {
   currency    String        @default("USD")
   status      ArtworkStatus @default(DRAFT)
 
+  /// Artist TON wallet (raw form); required to mint the passport and to sell through the sale contract.
+  artistWalletAddress String?
+
+  // ---- on-chain passport (release v1.2.0) ----
+  chainStatus       ChainStatus @default(NOT_MINTED)
+  /// Passport NFT address (raw form) once minted.
+  passportAddress   String?     @unique
+  /// Item index in SpiritRegistry (sequential, assigned by the contract).
+  passportItemIndex Int?
+  mintTxHash        String?
+  /// Immutable TEP-64 metadata, stored as the exact bytes served at /metadata/:spiritId.json
+  /// (jsonb would reorder keys and break the hash).
+  metadataJson      String?
+  /// SHA-256 of metadataJson, written into the passport.
+  metadataHash      String?
+  /// When mint_passport was sent; null while queued.
+  mintSentAt        DateTime?
+  mintError         String?
+  /// Owner address last read from the chain (raw form).
+  chainOwnerAddress String?
+  chainSyncedAt     DateTime?
+
   currentOwnerId String?
   currentOwner   User?   @relation("ArtworkOwner", fields: [currentOwnerId], references: [id])
 
@@ -116,6 +150,7 @@ model Artwork {
   transactions        Transaction[]
 
   @@map("artworks")
+  @@index([chainStatus])
 }
 
 model ArtworkImage {

@@ -17,5 +17,5 @@ export default defineConfig({
   // pnpm workspace symlink and fail. Everything else (fastify, @prisma/client,
   // bcryptjs, zod, …) stays external and is installed as normal node_modules
   // in the runtime image.
-  noExternal: ["@spirit/shared"],
+  noExternal: ["@spirit/shared", "@spirit/contracts"],
 });

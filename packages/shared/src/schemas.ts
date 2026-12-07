@@ -19,6 +19,15 @@ export type AdminLoginInput = z.infer<typeof adminLoginSchema>;
 // Artwork
 // ---------------------------------------------------------------------------
 
+/**
+ * A TON address in raw (`0:<64 hex>`) or user-friendly (48 base64url chars) form.
+ * The API normalizes it to raw form with @ton/core.
+ */
+export const tonAddressSchema = z
+  .string()
+  .trim()
+  .regex(/^(-?\d+:[0-9a-fA-F]{64}|[A-Za-z0-9_-]{48})$/, "Invalid TON address");
+
 export const createArtworkSchema = z.object({
   title: z.string().min(1).max(200),
   artist: z.string().min(1).max(200),
@@ -29,6 +38,8 @@ export const createArtworkSchema = z.object({
   value: z.number().positive(),
   images: z.array(z.string().url()).max(10).default([]),
   ownerId: z.string().uuid().optional(),
+  /** Artist TON wallet (any TON address format); required to mint the on-chain passport. */
+  artistWalletAddress: tonAddressSchema.optional(),
 });
 export type CreateArtworkInput = z.infer<typeof createArtworkSchema>;
 

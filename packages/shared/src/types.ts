@@ -1,5 +1,6 @@
 import type {
   ArtworkStatus,
+  ChainStatus,
   DemoOperation,
   ListingStatus,
   ProvenanceEventType,
@@ -34,6 +35,21 @@ export interface ArtworkSummaryDto {
   currency: string;
   coverImageUrl: string | null;
   currentOwner: UserDto | null;
+  passport: PassportDto;
+}
+
+/** On-chain passport block of an artwork card (release v1.2.0, testnet). */
+export interface PassportDto {
+  chainStatus: ChainStatus;
+  network: "testnet";
+  address: string | null;
+  itemIndex: number | null;
+  explorerUrl: string | null;
+  /** What the passport is waiting for while AWAITING_WALLET. */
+  waitingFor: "OWNER_WALLET" | "ARTIST_WALLET" | null;
+  /** The NFT is held by a wallet that is not linked to any Spirit user. */
+  ownerOutsideSpirit: boolean;
+  error: string | null;
 }
 
 export interface ArtworkDetailDto extends ArtworkSummaryDto {
@@ -41,6 +57,7 @@ export interface ArtworkDetailDto extends ArtworkSummaryDto {
   medium: string | null;
   dimensions: string | null;
   description: string | null;
+  artistWalletAddress: string | null;
   images: ArtworkImageDto[];
   activeListing: ListingDto | null;
   createdAt: string;

@@ -11,4 +11,5 @@ export const PROVENANCE_EVENT_LABELS: Record<ProvenanceEventType, string> = {
   OWNERSHIP_TRANSFERRED: "Ownership transferred",
   SOLD: "Sold",
   DEMO_RESET: "Demo data reset",
+  PASSPORT_MINTED: "On-chain passport issued (testnet)",
 };

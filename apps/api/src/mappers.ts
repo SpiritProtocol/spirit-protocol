@@ -13,11 +13,13 @@ import type {
   ArtworkSummaryDto,
   DemoOperationLogDto,
   ListingDto,
+  PassportDto,
   ProvenanceEventDto,
   TransactionDto,
   UserDto,
   VerificationRecordDto,
 } from "@spirit/shared";
+import { testnetExplorerUrl } from "./lib/ton-address.js";
 
 export function toUserDto(user: User): UserDto {
   return {
@@ -27,6 +29,30 @@ export function toUserDto(user: User): UserDto {
     displayName: user.displayName,
     avatarUrl: user.avatarUrl,
     role: user.role,
+  };
+}
+
+export function toPassportDto(artwork: ArtworkWithRelations): PassportDto {
+  const ownerWallet = artwork.currentOwner?.walletAddress ?? null;
+  return {
+    chainStatus: artwork.chainStatus,
+    network: "testnet",
+    address: artwork.passportAddress,
+    itemIndex: artwork.passportItemIndex,
+    explorerUrl: artwork.passportAddress ? testnetExplorerUrl(artwork.passportAddress) : null,
+    waitingFor:
+      artwork.chainStatus !== "AWAITING_WALLET"
+        ? null
+        : !ownerWallet
+          ? "OWNER_WALLET"
+          : !artwork.artistWalletAddress
+            ? "ARTIST_WALLET"
+            : null,
+    ownerOutsideSpirit:
+      artwork.chainStatus === "MINTED" &&
+      artwork.chainOwnerAddress !== null &&
+      artwork.chainOwnerAddress !== ownerWallet,
+    error: artwork.chainStatus === "FAILED" ? artwork.mintError : null,
   };
 }
 
@@ -48,6 +74,7 @@ export function toArtworkSummaryDto(artwork: ArtworkWithRelations): ArtworkSumma
     currency: artwork.currency,
     coverImageUrl: cover?.url ?? null,
     currentOwner: artwork.currentOwner ? toUserDto(artwork.currentOwner) : null,
+    passport: toPassportDto(artwork),
   };
 }
 
@@ -61,6 +88,7 @@ export function toArtworkDetailDto(
     medium: artwork.medium,
     dimensions: artwork.dimensions,
     description: artwork.description,
+    artistWalletAddress: artwork.artistWalletAddress,
     images: [...artwork.images]
       .sort((a, b) => a.sortOrder - b.sortOrder)
       .map((image) => ({ id: image.id, url: image.url, sortOrder: image.sortOrder })),

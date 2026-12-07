@@ -3,6 +3,9 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
+  "exports": {
+    "./wrappers": "./wrappers/index.ts"
+  },
   "scripts": {
     "build": "tsx scripts/compile.ts",
     "typecheck": "tsc -p tsconfig.json --noEmit",

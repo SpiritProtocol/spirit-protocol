@@ -15,6 +15,25 @@ const envSchema = z.object({
   STORAGE_MODE: z.enum(["local", "s3"]).default("local"),
   STORAGE_LOCAL_DIR: z.string().default("./uploads"),
   CORS_ORIGIN: z.string().default("*"),
+
+  // ---- TON (release v1.2.0, testnet only). Secrets live in Railway, never in the repo. ----
+  TON_NETWORK: z.literal("testnet").default("testnet"),
+  TON_API_ENDPOINT: z.string().url().default("https://testnet.toncenter.com/api/v2/jsonRPC"),
+  TON_API_KEY: z.string().optional(),
+  SPIRIT_REGISTRY_ADDRESS: z.string().optional(),
+  TON_SERVICE_WALLET_MNEMONIC: z.string().optional(),
+  TON_WALLET_VERSION: z.enum(["v4", "v5"]).default("v5"),
+  /** Public base URL of this API, used for TEP-64 metadata links, e.g. https://api.example.com */
+  PUBLIC_API_URL: z.string().url().default("http://localhost:4000"),
+  /** Background chain worker: mint queue, confirmation and owner sync. Off in tests. */
+  CHAIN_WORKER_ENABLED: z
+    .enum(["true", "false"])
+    .default("true")
+    .transform((value) => value === "true"),
+  CHAIN_WORKER_INTERVAL_MS: z.coerce.number().int().positive().default(10_000),
+  OWNER_SYNC_INTERVAL_MS: z.coerce.number().int().positive().default(300_000),
+  /** A sent mint that is not confirmed within this time becomes FAILED. */
+  MINT_TIMEOUT_MS: z.coerce.number().int().positive().default(180_000),
 });
 
 export const env = envSchema.parse(process.env);

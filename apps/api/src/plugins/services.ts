@@ -6,11 +6,13 @@ import {
   type HardwareVerificationService,
 } from "../services/hardware-verification/index.js";
 import { createPaymentService, type PaymentService } from "../services/payment/index.js";
+import { createPassportChainService, type PassportChainService } from "../services/passport-chain/index.js";
 
 export interface Services {
   hardwareVerification: HardwareVerificationService;
   blockchain: BlockchainService;
   payment: PaymentService;
+  passportChain: PassportChainService;
 }
 
 declare module "fastify" {
@@ -25,6 +27,7 @@ export default fp(
       hardwareVerification: createHardwareVerificationService(),
       blockchain: createBlockchainService(),
       payment: createPaymentService(),
+      passportChain: createPassportChainService(),
     } satisfies Services);
   },
   { name: "services-plugin", dependencies: ["prisma-plugin"] },

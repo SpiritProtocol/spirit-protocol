@@ -34,6 +34,7 @@ export const ProvenanceEventType = {
   OWNERSHIP_TRANSFERRED: "OWNERSHIP_TRANSFERRED",
   SOLD: "SOLD",
   DEMO_RESET: "DEMO_RESET",
+  PASSPORT_MINTED: "PASSPORT_MINTED",
 } as const;
 export type ProvenanceEventType = (typeof ProvenanceEventType)[keyof typeof ProvenanceEventType];
 
@@ -58,3 +59,13 @@ export const DemoOperation = {
   CLEAR: "CLEAR",
 } as const;
 export type DemoOperation = (typeof DemoOperation)[keyof typeof DemoOperation];
+
+/** On-chain Digital Artwork Passport status, independent of artwork, verification and ownership. */
+export const ChainStatus = {
+  NOT_MINTED: "NOT_MINTED",
+  AWAITING_WALLET: "AWAITING_WALLET",
+  MINTING: "MINTING",
+  MINTED: "MINTED",
+  FAILED: "FAILED",
+} as const;
+export type ChainStatus = (typeof ChainStatus)[keyof typeof ChainStatus];
