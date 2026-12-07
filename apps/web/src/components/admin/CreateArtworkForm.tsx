@@ -13,6 +13,7 @@ const emptyForm = {
   value: "",
   imageUrl: "",
   ownerId: "",
+  artistWalletAddress: "",
 };
 
 export function CreateArtworkForm({ users }: { users: UserDto[] }) {
@@ -35,6 +36,7 @@ export function CreateArtworkForm({ users }: { users: UserDto[] }) {
         value: Number(form.value),
         images: form.imageUrl ? [form.imageUrl] : [],
         ownerId: form.ownerId || undefined,
+        artistWalletAddress: form.artistWalletAddress.trim() || undefined,
       }),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ["artworks"] });
@@ -70,6 +72,7 @@ export function CreateArtworkForm({ users }: { users: UserDto[] }) {
         <input placeholder="Medium" value={form.medium} onChange={set("medium")} className="rounded-lg border border-neutral-200 px-3 py-2 text-sm outline-none placeholder:text-neutral-400 focus:border-neutral-900" />
         <input placeholder="Dimensions" value={form.dimensions} onChange={set("dimensions")} className="rounded-lg border border-neutral-200 px-3 py-2 text-sm outline-none placeholder:text-neutral-400 focus:border-neutral-900" />
       </div>
+      <input placeholder="Artist TON wallet (testnet, needed for the on-chain passport)" value={form.artistWalletAddress} onChange={set("artistWalletAddress")} className="rounded-lg border border-neutral-200 px-3 py-2 text-sm outline-none placeholder:text-neutral-400 focus:border-neutral-900" />
       <input placeholder="Image URL" value={form.imageUrl} onChange={set("imageUrl")} className="rounded-lg border border-neutral-200 px-3 py-2 text-sm outline-none placeholder:text-neutral-400 focus:border-neutral-900" />
       <textarea placeholder="Description" rows={2} value={form.description} onChange={set("description")} className="rounded-lg border border-neutral-200 px-3 py-2 text-sm outline-none placeholder:text-neutral-400 focus:border-neutral-900" />
       <select value={form.ownerId} onChange={set("ownerId")} className="rounded-lg border border-neutral-200 px-3 py-2 text-sm outline-none">

@@ -30,7 +30,7 @@ export function CollectionPage() {
 
   return (
     <div className="pb-4">
-      <ScreenHeader title="Spirit Protocol" badge="Mainnet" />
+      <ScreenHeader title="Spirit Protocol" badge="Testnet" />
 
       <CollectionSummaryCard artworks={artworks} />
 

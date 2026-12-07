@@ -19,7 +19,7 @@ import type {
   UserDto,
   VerificationRecordDto,
 } from "@spirit/shared";
-import { testnetExplorerUrl } from "./lib/ton-address.js";
+import { testnetExplorerUrl, toFriendlyTestnetAddress } from "./lib/ton-address.js";
 
 export function toUserDto(user: User): UserDto {
   return {
@@ -29,6 +29,7 @@ export function toUserDto(user: User): UserDto {
     displayName: user.displayName,
     avatarUrl: user.avatarUrl,
     role: user.role,
+    walletAddress: user.walletAddress ? toFriendlyTestnetAddress(user.walletAddress, false) : null,
   };
 }
 

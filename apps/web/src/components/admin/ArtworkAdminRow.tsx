@@ -25,7 +25,26 @@ export function ArtworkAdminRow({ artwork, users }: { artwork: ArtworkSummaryDto
     onSuccess: invalidate,
   });
 
-  const error = statusMutation.error ?? ownerMutation.error;
+  const [artistWallet, setArtistWallet] = useState("");
+  const artistWalletMutation = useMutation({
+    mutationFn: () => apiClient.patch(`/artworks/${artwork.id}`, { artistWalletAddress: artistWallet.trim() }),
+    onSuccess: () => {
+      setArtistWallet("");
+      invalidate();
+    },
+  });
+  const retryMutation = useMutation({
+    mutationFn: () => apiClient.post(`/artworks/${artwork.id}/mint/retry`),
+    onSuccess: invalidate,
+  });
+  const syncMutation = useMutation({
+    mutationFn: () => apiClient.post(`/artworks/${artwork.id}/chain-sync`),
+    onSuccess: invalidate,
+  });
+  const passport = artwork.passport;
+
+  const error =
+    statusMutation.error ?? ownerMutation.error ?? artistWalletMutation.error ?? retryMutation.error ?? syncMutation.error;
 
   return (
     <li className="flex gap-4 rounded-xl border border-neutral-200 p-4">
@@ -84,6 +103,61 @@ export function ArtworkAdminRow({ artwork, users }: { artwork: ArtworkSummaryDto
             Assign owner
           </button>
         </div>
+        <div className="mt-3 flex flex-wrap items-center gap-2 text-xs">
+          <span className="rounded-full border border-amber-300 bg-amber-50 px-2 py-0.5 font-mono text-[10px] text-amber-700 uppercase">
+            Testnet
+          </span>
+          <span className="text-neutral-500">
+            Passport: {passport.chainStatus.replace("_", " ").toLowerCase()}
+            {passport.waitingFor === "OWNER_WALLET" && " (owner has no wallet)"}
+            {passport.waitingFor === "ARTIST_WALLET" && " (no artist wallet)"}
+            {passport.ownerOutsideSpirit && " · held outside Spirit"}
+          </span>
+          {passport.explorerUrl && (
+            <a href={passport.explorerUrl} target="_blank" rel="noreferrer" className="text-sky-600 hover:underline">
+              Tonviewer
+            </a>
+          )}
+          {passport.chainStatus === "FAILED" && (
+            <button
+              type="button"
+              onClick={() => retryMutation.mutate()}
+              disabled={retryMutation.isPending}
+              className="rounded-lg border border-neutral-200 px-3 py-1.5 font-medium hover:bg-neutral-50 disabled:opacity-40"
+            >
+              Retry mint
+            </button>
+          )}
+          {(passport.chainStatus === "MINTED" || passport.chainStatus === "MINTING") && (
+            <button
+              type="button"
+              onClick={() => syncMutation.mutate()}
+              disabled={syncMutation.isPending}
+              className="rounded-lg border border-neutral-200 px-3 py-1.5 font-medium hover:bg-neutral-50 disabled:opacity-40"
+            >
+              Sync with chain
+            </button>
+          )}
+        </div>
+        {passport.chainStatus !== "MINTED" && (
+          <div className="mt-2 flex gap-2">
+            <input
+              placeholder="Artist TON wallet"
+              value={artistWallet}
+              onChange={(e) => setArtistWallet(e.target.value)}
+              className="min-w-0 flex-1 rounded-lg border border-neutral-200 px-2 py-1.5 font-mono text-xs outline-none"
+            />
+            <button
+              type="button"
+              onClick={() => artistWalletMutation.mutate()}
+              disabled={artistWalletMutation.isPending || !artistWallet.trim()}
+              className="rounded-lg border border-neutral-200 px-3 py-1.5 text-xs font-medium hover:bg-neutral-50 disabled:opacity-40"
+            >
+              Save artist wallet
+            </button>
+          </div>
+        )}
+        {passport.error && <p className="mt-2 text-xs text-red-500">{passport.error}</p>}
         {error && (
           <p className="mt-2 text-xs text-red-500">{error instanceof ApiError ? error.message : "Something went wrong"}</p>
         )}

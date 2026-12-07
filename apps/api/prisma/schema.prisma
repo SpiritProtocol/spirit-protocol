@@ -94,6 +94,7 @@ model User {
   purchasesAsBuyer      Transaction[]       @relation("TransactionBuyer")
   purchasesAsSeller     Transaction[]       @relation("TransactionSeller")
   demoOperations        DemoOperationLog[]  @relation("DemoOperationActor")
+  walletProofPayloads   WalletProofPayload[]
 
   @@map("users")
 }
@@ -262,4 +263,17 @@ model DemoOperationLog {
   createdAt DateTime @default(now())
 
   @@map("demo_operation_logs")
+}
+
+/// One-time ton_proof challenge: issued to a user, valid for a few minutes, consumed on use.
+model WalletProofPayload {
+  id        String    @id @default(uuid())
+  payload   String    @unique
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@map("wallet_proof_payloads")
 }
