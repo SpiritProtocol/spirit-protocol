@@ -16,6 +16,27 @@ export interface UserDto {
   displayName: string;
   avatarUrl: string | null;
   role: UserRole;
+  /** Linked TON wallet, user-friendly testnet form (`0Q…`), or null. */
+  walletAddress: string | null;
+}
+
+export interface WalletPassportDto {
+  artworkId: string;
+  spiritId: string;
+  title: string;
+  passportAddress: string;
+  explorerUrl: string;
+  /** False when the NFT was moved to another wallet outside the app. */
+  heldByThisWallet: boolean;
+}
+
+export interface WalletDto {
+  /** Raw form (`0:<hex>`), or null when no wallet is linked. */
+  address: string | null;
+  /** Non-bounceable testnet form shown to users (`0Q…`). */
+  friendlyAddress: string | null;
+  network: "testnet";
+  passports: WalletPassportDto[];
 }
 
 export interface ArtworkImageDto {

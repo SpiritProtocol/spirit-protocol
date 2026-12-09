@@ -12,6 +12,7 @@
   "dependencies": {
     "@spirit/shared": "workspace:*",
     "@tanstack/react-query": "^5.101.4",
+    "@tonconnect/ui-react": "5.0.4",
     "lucide-react": "^0.545.0",
     "react": "^19.2.8",
     "react-dom": "^19.2.8",

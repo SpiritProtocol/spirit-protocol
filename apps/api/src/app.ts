@@ -8,6 +8,7 @@ import { artworksRoutes } from "./modules/artworks/artworks.routes.js";
 import { collectionRoutes } from "./modules/collection/collection.routes.js";
 import { demoRoutes } from "./modules/demo/demo.routes.js";
 import { listingsRoutes } from "./modules/listings/listings.routes.js";
+import { walletRoutes } from "./modules/wallet/wallet.routes.js";
 import { passportsRoutes } from "./modules/passports/passports.routes.js";
 import { provenanceRoutes } from "./modules/provenance/provenance.routes.js";
 import { purchasesRoutes } from "./modules/purchases/purchases.routes.js";
@@ -60,6 +61,7 @@ export async function buildApp() {
   await app.register(usersRoutes);
   await app.register(demoRoutes);
   await app.register(passportsRoutes);
+  await app.register(walletRoutes);
 
   return app;
 }

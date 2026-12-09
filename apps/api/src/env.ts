@@ -25,6 +25,10 @@ const envSchema = z.object({
   TON_WALLET_VERSION: z.enum(["v4", "v5"]).default("v5"),
   /** Public base URL of this API, used for TEP-64 metadata links, e.g. https://api.example.com */
   PUBLIC_API_URL: z.string().url().default("http://localhost:4000"),
+  /** Mini App URL: the TON Connect manifest points to it, and ton_proof must be signed for its host. */
+  WEB_APP_URL: z.string().url().default("http://localhost:5173"),
+  /** Extra hosts accepted in ton_proof, comma-separated (e.g. a preview domain). */
+  TON_PROOF_EXTRA_DOMAINS: z.string().default(""),
   /** Background chain worker: mint queue, confirmation and owner sync. Off in tests. */
   CHAIN_WORKER_ENABLED: z
     .enum(["true", "false"])

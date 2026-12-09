@@ -127,6 +127,7 @@ on TON testnet, set on `api`:
 | `TON_SERVICE_WALLET_MNEMONIC` | 24 words of the service wallet (Railway secret only)           |
 | `TON_API_KEY`                 | toncenter testnet key from @tonapibot                          |
 | `TON_WALLET_VERSION`          | `v5` (default) or `v4`                                         |
+| `WEB_APP_URL`                 | `https://` + `web`'s domain; TON Connect manifest and ton_proof domain |
 
 - Deploy the registry first: `packages/contracts/README.md`, "Deploy to testnet".
   Its metadata base URL must be `${PUBLIC_API_URL}/metadata/`.
@@ -136,6 +137,9 @@ on TON testnet, set on `api`:
 - Before switching to `real`, set `TELEGRAM_AUTH_MODE=strict` and change
   `ADMIN_DEFAULT_PASSWORD`: with real wallets, `dev` auth lets anyone act as
   another user.
+- Wallet linking (TON Connect + ton_proof) works in every mode but needs `WEB_APP_URL`:
+  the wallet signs the proof for the web app's host, and the API accepts only that host
+  (add preview hosts to `TON_PROOF_EXTRA_DOMAINS`). Users must switch their wallet to testnet.
 - Each mint costs about 0.07 test TON (0.05 stays on the passport for storage).
 
 ### `web`

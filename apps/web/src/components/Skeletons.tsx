@@ -7,7 +7,7 @@ function Block({ className }: { className: string }) {
 export function CollectionSkeleton() {
   return (
     <div className="pb-4" aria-busy="true" aria-label="Loading collection">
-      <ScreenHeader title="Spirit Protocol" badge="Mainnet" />
+      <ScreenHeader title="Spirit Protocol" badge="Testnet" />
 
       <div className="mx-5 mt-2 mb-6 rounded-2xl border border-neutral-200 p-5">
         <Block className="mb-2 h-3 w-36" />

@@ -7,6 +7,7 @@ import { ListingsService } from "../modules/listings/listings.service.js";
 import { ProvenanceService } from "../modules/provenance/provenance.service.js";
 import { PurchasesService } from "../modules/purchases/purchases.service.js";
 import { PassportsService } from "../modules/passports/passports.service.js";
+import { WalletService } from "../modules/wallet/wallet.service.js";
 import { VerificationsService } from "../modules/verifications/verifications.service.js";
 
 export interface Domain {
@@ -17,6 +18,7 @@ export interface Domain {
   purchases: PurchasesService;
   demo: DemoService;
   passports: PassportsService;
+  wallet: WalletService;
 }
 
 declare module "fastify" {
@@ -39,6 +41,14 @@ export default fp(
     const verifications = new VerificationsService(prisma, provenance, services.hardwareVerification, passports);
     const listings = new ListingsService(prisma, provenance);
     const purchases = new PurchasesService(prisma, provenance, services.payment, services.blockchain);
+    const wallet = new WalletService(prisma, passports, {
+      allowedDomains: [
+        new URL(env.WEB_APP_URL).host,
+        ...env.TON_PROOF_EXTRA_DOMAINS.split(",").map((domain) => domain.trim()).filter(Boolean),
+      ],
+      payloadTtlMs: 15 * 60_000,
+      proofMaxAgeSeconds: 15 * 60,
+    });
     const demo = new DemoService(prisma, artworks, verifications, listings, purchases);
 
     fastify.decorate("domain", {
@@ -49,6 +59,7 @@ export default fp(
       purchases,
       demo,
       passports,
+      wallet,
     } satisfies Domain);
   },
   { dependencies: ["prisma-plugin", "services-plugin"] },

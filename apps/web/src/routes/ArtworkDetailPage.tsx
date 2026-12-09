@@ -9,6 +9,7 @@ import { StatusBadge } from "../components/StatusBadge";
 import { VerificationHistory } from "../components/VerificationHistory";
 import { ProvenanceTimeline } from "../components/ProvenanceTimeline";
 import { PurchasePanel } from "../components/PurchasePanel";
+import { OnChainPassport } from "../components/OnChainPassport";
 import { currencyFormat } from "../lib/format";
 import { useAuth } from "../context/AuthContext";
 
@@ -68,7 +69,7 @@ export function ArtworkDetailPage() {
         </Link>
         <span className="flex items-center gap-1.5 text-[11px] text-neutral-400">
           <span className="h-1.5 w-1.5 rounded-full bg-neutral-900" />
-          Mainnet
+          Testnet
         </span>
       </div>
 
@@ -148,6 +149,10 @@ export function ArtworkDetailPage() {
             <dd>{artwork.currentOwner?.displayName ?? "—"}</dd>
           </div>
         </dl>
+      </Section>
+
+      <Section title="On-chain passport">
+        <OnChainPassport passport={artwork.passport} />
       </Section>
 
       <Section title="Verification">
