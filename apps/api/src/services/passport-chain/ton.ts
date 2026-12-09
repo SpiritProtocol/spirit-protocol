@@ -40,6 +40,11 @@ export class TonPassportChainService implements PassportChainService {
     return this.wallet;
   }
 
+  async serviceWalletAddress(): Promise<string> {
+    const { contract } = await this.serviceWallet();
+    return contract.address.toString({ testOnly: true, bounceable: false });
+  }
+
   async sendMint(request: MintPassportRequest): Promise<void> {
     const { contract, secretKey } = await this.serviceWallet();
     const wallet = this.client.open(contract);
