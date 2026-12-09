@@ -41,10 +41,24 @@ export function ArtworkAdminRow({ artwork, users }: { artwork: ArtworkSummaryDto
     mutationFn: () => apiClient.post(`/artworks/${artwork.id}/chain-sync`),
     onSuccess: invalidate,
   });
+  // Puts the artwork into the verification queue (the mock NFC scan runs on the server).
+  const verifyMutation = useMutation({
+    mutationFn: () => apiClient.post("/verifications", { artworkId: artwork.id }),
+    onSuccess: () => {
+      invalidate();
+      void queryClient.invalidateQueries({ queryKey: ["verifications"] });
+    },
+  });
+  const canStartVerification = artwork.status === "DRAFT" || artwork.status === "REJECTED";
   const passport = artwork.passport;
 
   const error =
-    statusMutation.error ?? ownerMutation.error ?? artistWalletMutation.error ?? retryMutation.error ?? syncMutation.error;
+    statusMutation.error ??
+    ownerMutation.error ??
+    artistWalletMutation.error ??
+    retryMutation.error ??
+    syncMutation.error ??
+    verifyMutation.error;
 
   return (
     <li className="flex gap-4 rounded-xl border border-neutral-200 p-4">
@@ -102,6 +116,18 @@ export function ArtworkAdminRow({ artwork, users }: { artwork: ArtworkSummaryDto
           >
             Assign owner
           </button>
+
+          {canStartVerification && (
+            <button
+              type="button"
+              onClick={() => verifyMutation.mutate()}
+              disabled={verifyMutation.isPending || !artwork.currentOwner}
+              title={artwork.currentOwner ? undefined : "Assign an owner first"}
+              className="rounded-lg bg-black px-3 py-1.5 text-xs font-medium text-white disabled:opacity-40"
+            >
+              Send to verification
+            </button>
+          )}
         </div>
         <div className="mt-3 flex flex-wrap items-center gap-2 text-xs">
           <span className="rounded-full border border-amber-300 bg-amber-50 px-2 py-0.5 font-mono text-[10px] text-amber-700 uppercase">
