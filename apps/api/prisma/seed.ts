@@ -14,15 +14,19 @@ import { createPaymentService } from "../src/services/payment/index.js";
 async function main() {
   const prisma = new PrismaClient();
 
+  // The admin password always follows ADMIN_DEFAULT_PASSWORD, so changing the
+  // Railway variable and redeploying (with the seed in the start command)
+  // rotates the password of an existing admin too.
+  const passwordHash = await bcrypt.hash(env.ADMIN_DEFAULT_PASSWORD, 10);
   const admin = await prisma.user.upsert({
     where: { username: env.ADMIN_DEFAULT_USERNAME },
     create: {
       username: env.ADMIN_DEFAULT_USERNAME,
       displayName: "Spirit Protocol Admin",
       role: "ADMIN",
-      passwordHash: await bcrypt.hash(env.ADMIN_DEFAULT_PASSWORD, 10),
+      passwordHash,
     },
-    update: {},
+    update: { passwordHash, role: "ADMIN" },
   });
 
   const provenance = new ProvenanceService(prisma);
@@ -44,7 +48,7 @@ async function main() {
     console.log("Artworks already present, skipping demo seed (use the admin panel's Reset instead).");
   }
 
-  console.log(`Admin login: ${env.ADMIN_DEFAULT_USERNAME} / ${env.ADMIN_DEFAULT_PASSWORD}`);
+  console.log(`Admin login: ${env.ADMIN_DEFAULT_USERNAME} (password from ADMIN_DEFAULT_PASSWORD)`);
   await prisma.$disconnect();
 }
 
