@@ -1,7 +1,8 @@
 import { Link } from "react-router-dom";
 import type { TransactionDto } from "@spirit/shared";
 import { TransactionStatusBadge } from "../TransactionStatusBadge";
-import { currencyFormat, dateFormat } from "../../lib/format";
+import { dateFormat } from "../../lib/format";
+import { formatPrice } from "../../lib/tonRequest";
 
 export function AdminTransactionRow({ transaction }: { transaction: TransactionDto }) {
   return (
@@ -15,7 +16,7 @@ export function AdminTransactionRow({ transaction }: { transaction: TransactionD
           <span className="font-medium text-neutral-900">{transaction.seller.displayName}</span> →{" "}
           <span className="font-medium text-neutral-900">{transaction.buyer.displayName}</span>
         </p>
-        <span className="font-semibold">{currencyFormat.format(transaction.amount)}</span>
+        <span className="font-semibold">{formatPrice(transaction.amount, transaction.currency)}</span>
       </div>
       <Link to={`/artworks/${transaction.artworkId}`} className="mt-1 inline-block text-xs text-sky-600 hover:underline">
         View artwork →

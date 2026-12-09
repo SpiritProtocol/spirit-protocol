@@ -127,6 +127,7 @@ on TON testnet, set on `api`:
 | `TON_SERVICE_WALLET_MNEMONIC` | 24 words of the service wallet (Railway secret only)           |
 | `TON_API_KEY`                 | toncenter testnet key from @tonapibot                          |
 | `TON_WALLET_VERSION`          | `v5` (default) or `v4`                                         |
+| `SPIRIT_FEE_WALLET_ADDRESS`   | optional; receives Spirit's 12% / 2% from sale contracts (default: the service wallet) |
 | `WEB_APP_URL`                 | `https://` + `web`'s domain; TON Connect manifest and ton_proof domain |
 
 - Deploy the registry first: `packages/contracts/README.md`, "Deploy to testnet".
