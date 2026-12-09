@@ -12,7 +12,7 @@ const contractsDir = join(root, "contracts");
 const buildDir = join(root, "build");
 
 /** Entry points; the other .tolk files are imported by them. */
-export const CONTRACTS = ["registry", "passport"] as const;
+export const CONTRACTS = ["registry", "passport", "sale"] as const;
 export type ContractName = (typeof CONTRACTS)[number];
 
 async function compile(name: ContractName) {
