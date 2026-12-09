@@ -3,6 +3,7 @@ import type {
   ChainStatus,
   DemoOperation,
   ListingStatus,
+  SaleKind,
   ProvenanceEventType,
   TransactionStatus,
   UserRole,
@@ -108,6 +109,29 @@ export interface ProvenanceEventDto {
   createdAt: string;
 }
 
+/** A request for the user's wallet, in the TON Connect `sendTransaction` shape. */
+export interface TonConnectRequestDto {
+  /** Unix seconds. */
+  validUntil: number;
+  messages: {
+    /** Friendly testnet address. */
+    address: string;
+    /** nanoTON as a decimal string. */
+    amount: string;
+    /** Base64 BOC of the message body. */
+    payload?: string;
+  }[];
+}
+
+/** Sale contract of a listing whose artwork has an on-chain passport. */
+export interface ListingSaleDto {
+  contractAddress: string;
+  explorerUrl: string;
+  kind: SaleKind;
+  spiritBps: number;
+  artistBps: number;
+}
+
 export interface ListingDto {
   id: string;
   artworkId: string;
@@ -115,6 +139,10 @@ export interface ListingDto {
   price: number;
   currency: string;
   status: ListingStatus;
+  /** Null for a mock (off-chain) listing. */
+  sale: ListingSaleDto | null;
+  /** What the seller signs next: the passport transfer while PENDING, the cancel while ACTIVE. Only for the seller. */
+  tonConnect: TonConnectRequestDto | null;
   createdAt: string;
 }
 
@@ -129,6 +157,8 @@ export interface TransactionDto {
   status: TransactionStatus;
   paymentRef: string | null;
   blockchainRef: string | null;
+  /** For a contract sale: the payment the buyer signs. Only for the buyer, while PENDING. */
+  tonConnect: TonConnectRequestDto | null;
   createdAt: string;
   completedAt: string | null;
 }

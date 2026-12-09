@@ -14,6 +14,7 @@ import {
   SaleErrors,
   SaleShares,
   SaleState,
+  saleCode as embeddedSaleCode,
   SpiritSale,
   splitPrice,
 } from "../wrappers/SpiritSale.js";
@@ -324,6 +325,10 @@ describe("17. fixed terms", () => {
 
     const buy = await sale.sendBuy(f.buyer.getSender(), price + BUY_GAS_RESERVE);
     expectNoTx(buy.transactions, { from: sale.address, to: spirit.address });
+  });
+
+  it("the code embedded for the API is the compiled contract", () => {
+    expect(embeddedSaleCode().hash().equals(saleCode.hash())).toBe(true);
   });
 
   it("the address depends on every term, so the backend can recognise its own contracts", () => {

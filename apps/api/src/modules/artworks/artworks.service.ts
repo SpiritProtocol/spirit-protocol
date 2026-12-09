@@ -151,7 +151,7 @@ export class ArtworksService {
 
   private async toDetail(artwork: ArtworkWithRelations): Promise<ArtworkDetailDto> {
     const activeListing = await this.prisma.listing.findFirst({
-      where: { artworkId: artwork.id, status: "ACTIVE" },
+      where: { artworkId: artwork.id, status: { in: ["PENDING", "ACTIVE"] } },
       include: { seller: true },
     });
     return toArtworkDetailDto(artwork, activeListing);

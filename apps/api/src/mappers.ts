@@ -15,6 +15,7 @@ import type {
   ListingDto,
   PassportDto,
   ProvenanceEventDto,
+  TonConnectRequestDto,
   TransactionDto,
   UserDto,
   VerificationRecordDto,
@@ -132,7 +133,10 @@ export function toProvenanceEventDto(
   };
 }
 
-export function toListingDto(listing: Listing & { seller: User }): ListingDto {
+export function toListingDto(
+  listing: Listing & { seller: User },
+  tonConnect: TonConnectRequestDto | null = null,
+): ListingDto {
   return {
     id: listing.id,
     artworkId: listing.artworkId,
@@ -140,11 +144,25 @@ export function toListingDto(listing: Listing & { seller: User }): ListingDto {
     price: Number(listing.price),
     currency: listing.currency,
     status: listing.status,
+    sale:
+      listing.saleContractAddress && listing.saleKind
+        ? {
+            contractAddress: toFriendlyTestnetAddress(listing.saleContractAddress),
+            explorerUrl: testnetExplorerUrl(listing.saleContractAddress),
+            kind: listing.saleKind,
+            spiritBps: listing.spiritBps ?? 0,
+            artistBps: listing.artistBps ?? 0,
+          }
+        : null,
+    tonConnect,
     createdAt: listing.createdAt.toISOString(),
   };
 }
 
-export function toTransactionDto(tx: Transaction & { buyer: User; seller: User }): TransactionDto {
+export function toTransactionDto(
+  tx: Transaction & { buyer: User; seller: User },
+  tonConnect: TonConnectRequestDto | null = null,
+): TransactionDto {
   return {
     id: tx.id,
     listingId: tx.listingId,
@@ -156,6 +174,7 @@ export function toTransactionDto(tx: Transaction & { buyer: User; seller: User }
     status: tx.status,
     paymentRef: tx.paymentRef,
     blockchainRef: tx.blockchainRef,
+    tonConnect,
     createdAt: tx.createdAt.toISOString(),
     completedAt: tx.completedAt ? tx.completedAt.toISOString() : null,
   };

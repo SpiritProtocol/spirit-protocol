@@ -1,4 +1,10 @@
 import { Address, beginCell, Cell, Contract, contractAddress, ContractProvider, Sender, SendMode, toNano } from "@ton/core";
+import { SALE_CODE_BOC64 } from "./saleCode.js";
+
+/** SpiritSale code, embedded so the API can compute sale addresses without build/. */
+export function saleCode(): Cell {
+  return Cell.fromBase64(SALE_CODE_BOC64);
+}
 
 /** Must match contracts/sale.tolk. */
 export const SaleOp = {

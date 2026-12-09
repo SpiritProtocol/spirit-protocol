@@ -77,6 +77,7 @@ export type ReviewVerificationInput = z.infer<typeof reviewVerificationSchema>;
 export const createListingSchema = z.object({
   artworkId: z.string().uuid(),
   price: z.number().positive(),
+  /** USD for a mock listing; an artwork with an on-chain passport is always sold in TON. */
   currency: z.string().length(3).default("USD"),
 });
 export type CreateListingInput = z.infer<typeof createListingSchema>;

@@ -165,6 +165,12 @@ export class PassportsService {
    * to an unknown wallet only marks the passport as held outside Spirit.
    */
   private async syncOwner(artwork: Artwork, actorId: string | null): Promise<void> {
+    // While a contract sale is open the passport sits on (or is about to move to) the
+    // sale contract; the sale sync owns the outcome, so the owner is not touched here.
+    const openSale = await this.prisma.listing.count({
+      where: { artworkId: artwork.id, status: { in: ["PENDING", "ACTIVE"] }, saleContractAddress: { not: null } },
+    });
+    if (openSale > 0) return;
     const ownerAddress = await this.chain.getPassportOwner(artwork.passportAddress!);
     const holder = await this.prisma.user.findUnique({ where: { walletAddress: ownerAddress } });
 

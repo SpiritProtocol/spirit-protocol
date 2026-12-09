@@ -39,11 +39,20 @@ export const ProvenanceEventType = {
 export type ProvenanceEventType = (typeof ProvenanceEventType)[keyof typeof ProvenanceEventType];
 
 export const ListingStatus = {
+  /** A contract sale waiting for the passport to arrive on the sale contract. */
+  PENDING: "PENDING",
   ACTIVE: "ACTIVE",
   SOLD: "SOLD",
   CANCELLED: "CANCELLED",
 } as const;
 export type ListingStatus = (typeof ListingStatus)[keyof typeof ListingStatus];
+
+/** PRIMARY: no completed sale of the artwork yet (Spirit 12%, artist 8%); RESALE: 2% / 2%. */
+export const SaleKind = {
+  PRIMARY: "PRIMARY",
+  RESALE: "RESALE",
+} as const;
+export type SaleKind = (typeof SaleKind)[keyof typeof SaleKind];
 
 export const TransactionStatus = {
   PENDING: "PENDING",
