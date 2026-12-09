@@ -28,4 +28,6 @@ export interface PassportChainService {
   findPassportByChip(chipUidHash: string): Promise<OnChainPassport | null>;
   /** Current owner of a minted passport (raw address). */
   getPassportOwner(passportAddress: string): Promise<string>;
+  /** Friendly testnet address of the wallet that signs mints, when there is one. */
+  serviceWalletAddress?(): Promise<string>;
 }

@@ -40,6 +40,11 @@ export function startChainWorker(app: FastifyInstance): () => void {
     { mode: app.services.passportChain.network, intervalMs: env.CHAIN_WORKER_INTERVAL_MS },
     "chain worker started",
   );
+  // Lets the operator check that TON_SERVICE_WALLET_MNEMONIC is the expected wallet.
+  app.services.passportChain
+    .serviceWalletAddress?.()
+    .then((address) => app.log.info({ serviceWallet: address }, "chain worker: service wallet"))
+    .catch((error) => app.log.error({ err: error }, "chain worker: cannot derive the service wallet"));
   return () => {
     clearInterval(mintTimer);
     clearInterval(syncTimer);
