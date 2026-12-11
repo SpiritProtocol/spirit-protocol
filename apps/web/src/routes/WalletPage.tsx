@@ -44,10 +44,22 @@ export function WalletPage() {
 
   useEffect(() => {
     if (auth.status !== "authenticated" || walletQuery.isPending || linked) return;
-    tonConnectUI.setConnectionNetwork(CHAIN.TESTNET);
-    void refreshPayload();
-    const timer = setInterval(() => void refreshPayload(), PAYLOAD_REFRESH_MS);
-    return () => clearInterval(timer);
+    let timer: ReturnType<typeof setInterval> | undefined;
+    let cancelled = false;
+    void (async () => {
+      // A wallet session restored from an earlier visit (or another Spirit user) is not
+      // linked to this user and carries no fresh proof: drop it before asking for a new one.
+      // The SDK also refuses to change the network while a wallet is connected.
+      if (tonConnectUI.connected) await tonConnectUI.disconnect().catch(() => undefined);
+      if (cancelled) return;
+      tonConnectUI.setConnectionNetwork(CHAIN.TESTNET);
+      void refreshPayload();
+      timer = setInterval(() => void refreshPayload(), PAYLOAD_REFRESH_MS);
+    })();
+    return () => {
+      cancelled = true;
+      if (timer) clearInterval(timer);
+    };
   }, [auth.status, walletQuery.isPending, linked, refreshPayload, tonConnectUI]);
 
   const linkedRef = useRef(linked);
