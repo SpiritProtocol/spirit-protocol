@@ -262,6 +262,20 @@ export class PassportsService {
   }
 }
 
-function errorMessage(error: unknown): string {
-  return error instanceof Error ? error.message : String(error);
+/**
+ * Error text for the admin panel. toncenter answers a rejected request with an HTTP
+ * error whose useful part (e.g. "cannot apply external message") is in the response
+ * body, not in the axios message, so that body is appended.
+ */
+export function errorMessage(error: unknown): string {
+  const base = error instanceof Error ? error.message : String(error);
+  const data = (error as { response?: { data?: unknown } } | null)?.response?.data;
+  if (data === undefined || data === null || data === "") return base;
+  const detail =
+    typeof data === "string"
+      ? data
+      : typeof (data as { error?: unknown }).error === "string"
+        ? (data as { error: string }).error
+        : JSON.stringify(data);
+  return `${base}: ${detail.slice(0, 300)}`;
 }
