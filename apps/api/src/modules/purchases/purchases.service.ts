@@ -5,6 +5,7 @@ import { toTransactionDto } from "../../mappers.js";
 import type { BlockchainService } from "../../services/blockchain/index.js";
 import type { PaymentService } from "../../services/payment/index.js";
 import type { ProvenanceService } from "../provenance/provenance.service.js";
+import type { SalesService } from "../sales/sales.service.js";
 
 /**
  * The mock purchase flow: initiate() simulates the wallet-connect step,
@@ -20,11 +21,18 @@ export class PurchasesService {
     private readonly provenance: ProvenanceService,
     private readonly payment: PaymentService,
     private readonly blockchain: BlockchainService,
+    /** Contract sales; without it (seed, demo) every purchase is a mock one. */
+    private readonly sales: SalesService | null = null,
   ) {}
 
   async initiate(listingId: string, buyerId: string): Promise<TransactionDto> {
     const listing = await this.prisma.listing.findUnique({ where: { id: listingId } });
     if (!listing) throw AppError.notFound("Listing not found");
+    if (listing.saleContractAddress) {
+      // Paid on chain through TON Connect; the mock payment never applies.
+      if (!this.sales) throw AppError.conflict("Contract sales are not available here");
+      return this.sales.initiatePurchase(listing, buyerId);
+    }
     if (listing.status !== "ACTIVE") throw AppError.conflict("This listing is no longer available");
     if (listing.sellerId === buyerId) throw AppError.conflict("You cannot purchase your own listing");
 
@@ -56,6 +64,16 @@ export class PurchasesService {
     if (!tx) throw AppError.notFound("Transaction not found");
     if (tx.buyerId !== buyerId) throw AppError.forbidden("This is not your transaction");
     if (tx.status !== "PENDING") throw AppError.conflict("This transaction has already been processed");
+
+    const listing = await this.prisma.listing.findUniqueOrThrow({ where: { id: tx.listingId } });
+    if (listing.saleContractAddress) {
+      // Only the chain sync completes a contract sale: what the frontend reports changes nothing.
+      const current = await this.prisma.transaction.findUniqueOrThrow({
+        where: { id: transactionId },
+        include: { buyer: true, seller: true },
+      });
+      return toTransactionDto(current, this.sales?.buyRequestFor(listing) ?? null);
+    }
 
     const confirmation = await this.payment.confirmPayment({ paymentRef: tx.paymentRef! });
 
@@ -133,7 +151,7 @@ export class PurchasesService {
       include: { buyer: true, seller: true },
       orderBy: { createdAt: "desc" },
     });
-    return txs.map(toTransactionDto);
+    return txs.map((tx) => toTransactionDto(tx));
   }
 
   async listAll(): Promise<TransactionDto[]> {
@@ -141,6 +159,6 @@ export class PurchasesService {
       include: { buyer: true, seller: true },
       orderBy: { createdAt: "desc" },
     });
-    return txs.map(toTransactionDto);
+    return txs.map((tx) => toTransactionDto(tx));
   }
 }

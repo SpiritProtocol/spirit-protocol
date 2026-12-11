@@ -4,7 +4,7 @@ import { createListingSchema, updateListingSchema } from "@spirit/shared";
 import { actorFromRequest } from "../../lib/request.js";
 
 const listQuerySchema = z.object({
-  status: z.enum(["ACTIVE", "SOLD", "CANCELLED"]).default("ACTIVE"),
+  status: z.enum(["PENDING", "ACTIVE", "SOLD", "CANCELLED"]).default("ACTIVE"),
 });
 
 export async function listingsRoutes(fastify: FastifyInstance) {
@@ -18,7 +18,7 @@ export async function listingsRoutes(fastify: FastifyInstance) {
 
   fastify.get("/listings/:id", { preHandler: fastify.authenticate }, async (request, reply) => {
     const { id } = z.object({ id: z.string().uuid() }).parse(request.params);
-    const result = await listings.getById(id);
+    const result = await listings.getById(id, request.currentUser!.sub);
     return reply.send(result);
   });
 

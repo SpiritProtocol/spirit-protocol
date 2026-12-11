@@ -53,9 +53,17 @@ enum ChainStatus {
 }
 
 enum ListingStatus {
+  /// Contract sale: waiting for the passport to arrive on the sale contract.
+  PENDING
   ACTIVE
   SOLD
   CANCELLED
+}
+
+/// PRIMARY: no completed sale of the artwork yet; RESALE otherwise (release v1.2.0, block D).
+enum SaleKind {
+  PRIMARY
+  RESALE
 }
 
 enum TransactionStatus {
@@ -218,6 +226,17 @@ model Listing {
   price    Decimal       @db.Decimal(14, 2)
   currency String        @default("USD")
   status   ListingStatus @default(ACTIVE)
+
+  /// SpiritSale contract (raw address) for an artwork with an on-chain passport; null for a mock listing.
+  saleContractAddress String?   @unique
+  saleKind            SaleKind?
+  spiritBps           Int?
+  artistBps           Int?
+  /// Seller and artist wallets (raw) the contract was deployed with.
+  sellerWalletAddress String?
+  artistWalletAddress String?
+  /// Last time the sale contract state was read from the chain.
+  saleSyncedAt        DateTime?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt

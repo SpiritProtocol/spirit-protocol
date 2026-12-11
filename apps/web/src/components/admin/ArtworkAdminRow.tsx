@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 import type { ArtworkStatus, ArtworkSummaryDto, UserDto } from "@spirit/shared";
@@ -13,6 +13,9 @@ export function ArtworkAdminRow({ artwork, users }: { artwork: ArtworkSummaryDto
   const queryClient = useQueryClient();
   const [status, setStatus] = useState<ArtworkStatus>(artwork.status);
   const [ownerId, setOwnerId] = useState(artwork.currentOwner?.id ?? "");
+  // Keep the pickers in step when the artwork changes elsewhere (verification, sale, owner sync).
+  useEffect(() => setStatus(artwork.status), [artwork.status]);
+  useEffect(() => setOwnerId(artwork.currentOwner?.id ?? ""), [artwork.currentOwner?.id]);
 
   const invalidate = () => void queryClient.invalidateQueries({ queryKey: ["artworks"] });
 

@@ -3,7 +3,8 @@ import { MockPassportChainService } from "./mock.js";
 import { TonPassportChainService } from "./ton.js";
 import type { PassportChainService } from "./types.js";
 
-export type { MintPassportRequest, OnChainPassport, PassportChainService } from "./types.js";
+export type { MintPassportRequest, OnChainPassport, PassportChainService, SaleSnapshot, SaleState, SaleTerms } from "./types.js";
+export { saleContractFor } from "./sale-address.js";
 export { MockPassportChainService, mockAddress } from "./mock.js";
 
 export function createPassportChainService(): PassportChainService {

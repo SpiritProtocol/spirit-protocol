@@ -4,11 +4,11 @@ import { env } from "./env.js";
 /**
  * Background chain work inside the API process (one instance on Railway): sends
  * queued passport mints one by one, confirms them, and periodically re-reads the
- * owners of minted passports. All state is in the database, so a restart only
+ * owners of minted passports. Open sale contracts are read on every mint tick. All state is in the database, so a restart only
  * delays the work. Overlapping runs are skipped.
  */
 export function startChainWorker(app: FastifyInstance): () => void {
-  const { passports } = app.domain;
+  const { passports, sales } = app.domain;
   let mintBusy = false;
   let syncBusy = false;
 
@@ -19,6 +19,11 @@ export function startChainWorker(app: FastifyInstance): () => void {
       await passports.tick();
     } catch (error) {
       app.log.error({ err: error }, "chain worker: mint step failed");
+    }
+    try {
+      await sales.syncAll();
+    } catch (error) {
+      app.log.error({ err: error }, "chain worker: sale sync failed");
     } finally {
       mintBusy = false;
     }

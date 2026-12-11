@@ -61,3 +61,6 @@ jobs:
 
       - name: Run tests
         run: pnpm test
+
+      - name: Check the embedded sale contract code is up to date
+        run: git diff --exit-code -- packages/contracts/wrappers/saleCode.ts || (echo "Run 'pnpm --filter @spirit/contracts build' and commit wrappers/saleCode.ts" && exit 1)

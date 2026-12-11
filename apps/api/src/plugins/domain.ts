@@ -7,6 +7,7 @@ import { ListingsService } from "../modules/listings/listings.service.js";
 import { ProvenanceService } from "../modules/provenance/provenance.service.js";
 import { PurchasesService } from "../modules/purchases/purchases.service.js";
 import { PassportsService } from "../modules/passports/passports.service.js";
+import { SalesService } from "../modules/sales/sales.service.js";
 import { WalletService } from "../modules/wallet/wallet.service.js";
 import { VerificationsService } from "../modules/verifications/verifications.service.js";
 
@@ -19,6 +20,7 @@ export interface Domain {
   demo: DemoService;
   passports: PassportsService;
   wallet: WalletService;
+  sales: SalesService;
 }
 
 declare module "fastify" {
@@ -39,8 +41,11 @@ export default fp(
     });
     const artworks = new ArtworksService(prisma, provenance, services.blockchain, passports);
     const verifications = new VerificationsService(prisma, provenance, services.hardwareVerification, passports);
-    const listings = new ListingsService(prisma, provenance);
-    const purchases = new PurchasesService(prisma, provenance, services.payment, services.blockchain);
+    const sales = new SalesService(prisma, provenance, services.passportChain, {
+      spiritFeeWallet: env.SPIRIT_FEE_WALLET_ADDRESS,
+    });
+    const listings = new ListingsService(prisma, provenance, sales);
+    const purchases = new PurchasesService(prisma, provenance, services.payment, services.blockchain, sales);
     const wallet = new WalletService(prisma, passports, {
       allowedDomains: [
         new URL(env.WEB_APP_URL).host,
@@ -60,6 +65,7 @@ export default fp(
       demo,
       passports,
       wallet,
+      sales,
     } satisfies Domain);
   },
   { dependencies: ["prisma-plugin", "services-plugin"] },

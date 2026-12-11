@@ -23,6 +23,8 @@ const envSchema = z.object({
   SPIRIT_REGISTRY_ADDRESS: z.string().optional(),
   TON_SERVICE_WALLET_MNEMONIC: z.string().optional(),
   TON_WALLET_VERSION: z.enum(["v4", "v5"]).default("v5"),
+  /** Receives Spirit's commission from sale contracts; defaults to the service wallet. */
+  SPIRIT_FEE_WALLET_ADDRESS: z.string().optional(),
   /** Public base URL of this API, used for TEP-64 metadata links, e.g. https://api.example.com */
   PUBLIC_API_URL: z.string().url().default("http://localhost:4000"),
   /** Mini App URL: the TON Connect manifest points to it, and ton_proof must be signed for its host. */

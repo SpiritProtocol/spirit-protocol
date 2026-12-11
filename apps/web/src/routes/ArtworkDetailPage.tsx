@@ -9,6 +9,8 @@ import { StatusBadge } from "../components/StatusBadge";
 import { VerificationHistory } from "../components/VerificationHistory";
 import { ProvenanceTimeline } from "../components/ProvenanceTimeline";
 import { PurchasePanel } from "../components/PurchasePanel";
+import { SalePanel } from "../components/SalePanel";
+import { formatPrice } from "../lib/tonRequest";
 import { OnChainPassport } from "../components/OnChainPassport";
 import { currencyFormat } from "../lib/format";
 import { useAuth } from "../context/AuthContext";
@@ -33,6 +35,8 @@ export function ArtworkDetailPage() {
     queryKey: ["artworks", id],
     queryFn: () => apiClient.get<ArtworkDetailDto>(`/artworks/${id}`),
     enabled: queriesEnabled,
+    // An open contract sale changes on chain: re-read until it settles.
+    refetchInterval: (query) => (query.state.data?.activeListing?.sale ? 10_000 : false),
   });
   const provenanceQuery = useQuery({
     queryKey: ["provenance", id],
@@ -59,6 +63,13 @@ export function ArtworkDetailPage() {
 
   const artwork = artworkQuery.data;
   const isVerified = VERIFIED_STATUSES.has(artwork.status);
+  // The owner of an artwork with a minted passport sells it through a sale contract.
+  const isOwner = Boolean(auth.user && artwork.currentOwner?.id === auth.user.id);
+  const isOwnContractSale =
+    isOwner &&
+    artwork.passport.chainStatus === "MINTED" &&
+    !artwork.passport.ownerOutsideSpirit &&
+    (artwork.activeListing ? Boolean(artwork.activeListing.sale) : artwork.status === "VERIFIED");
 
   return (
     <div className="px-5 pt-4 pb-4">
@@ -110,14 +121,19 @@ export function ArtworkDetailPage() {
 
       <p className="mt-3 text-xl font-semibold">{currencyFormat.format(artwork.value)}</p>
 
-      {artwork.activeListing && (
-        <>
-          <p className="mt-1 text-sm text-sky-600">
-            Listed at {currencyFormat.format(artwork.activeListing.price)} by{" "}
-            {artwork.activeListing.seller.displayName}
-          </p>
-          <PurchasePanel artworkId={artwork.id} listing={artwork.activeListing} />
-        </>
+      {isOwnContractSale ? (
+        <SalePanel artwork={artwork} />
+      ) : (
+        artwork.activeListing && (
+          <>
+            <p className="mt-1 text-sm text-sky-600">
+              {artwork.activeListing.status === "PENDING" ? "Being listed at" : "Listed at"}{" "}
+              {formatPrice(artwork.activeListing.price, artwork.activeListing.currency)} by{" "}
+              {artwork.activeListing.seller.displayName}
+            </p>
+            <PurchasePanel artworkId={artwork.id} listing={artwork.activeListing} />
+          </>
+        )
       )}
 
       {artwork.description && <p className="mt-4 text-sm text-neutral-600">{artwork.description}</p>}

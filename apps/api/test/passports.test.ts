@@ -261,4 +261,19 @@ describe("on-chain passport", () => {
       expect((await api(ctx.app, "POST", `/artworks/${artworkId}/chain-sync`, ctx.adminToken)).status).toBe(409);
     });
   });
+
+  it("assigning an owner with a wallet resumes a passport that waited for the owner's wallet", async () => {
+    const { artworkId } = await approvedArtwork({ telegramId: 7090, ownerWallet: false });
+    expect((await artwork(artworkId)).chainStatus).toBe("AWAITING_WALLET");
+    const other = await loginCollector(ctx.app, { id: 7091, first_name: "Other" });
+    await ctx.app.prisma.user.update({ where: { id: other.userId }, data: { walletAddress: mockAddress("owner-7091") } });
+
+    const assigned = await api(ctx.app, "PATCH", `/artworks/${artworkId}/owner`, ctx.adminToken, { ownerId: other.userId });
+    expect(assigned.status).toBe(200);
+    expect((await artwork(artworkId)).chainStatus).toBe("MINTING");
+
+    await runWorker();
+    expect((await artwork(artworkId)).chainStatus).toBe("MINTED");
+    expect(chain.sent.at(-1)!.ownerAddress).toBe(mockAddress("owner-7091"));
+  });
 });
