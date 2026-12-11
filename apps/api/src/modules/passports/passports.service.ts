@@ -67,7 +67,7 @@ export class PassportsService {
     for (const { id } of waiting) await this.requestMint(id);
   }
 
-  /** Re-checks a passport after its artist wallet changed. */
+  /** Re-checks a waiting passport after its artist wallet or its owner changed. */
   async onArtistWalletChanged(artworkId: string): Promise<void> {
     const artwork = await this.prisma.artwork.findUnique({ where: { id: artworkId } });
     if (artwork?.chainStatus === "AWAITING_WALLET") await this.requestMint(artworkId);

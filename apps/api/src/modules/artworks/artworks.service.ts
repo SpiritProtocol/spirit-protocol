@@ -146,6 +146,9 @@ export class ArtworksService {
       metadata: { blockchainRef: chainRecord.txHash, blockNumber: chainRecord.blockNumber, reason: "admin_assignment" },
     });
 
+    // A passport waiting for the owner's wallet may be mintable with the new owner.
+    await this.passports.onArtistWalletChanged(id);
+
     return this.toDetail(artwork);
   }
 
