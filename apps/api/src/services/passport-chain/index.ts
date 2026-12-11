@@ -12,6 +12,13 @@ export function createPassportChainService(): PassportChainService {
   if (missing.length > 0) {
     throw new Error(`BLOCKCHAIN_MODE=real needs ${missing.join(", ")}`);
   }
+  // A common mistake is pasting the wallet address here; it would silently derive another, empty wallet.
+  const words = env.TON_SERVICE_WALLET_MNEMONIC!.trim().split(/\s+/);
+  if (words.length !== 24) {
+    throw new Error(
+      `TON_SERVICE_WALLET_MNEMONIC must be the 24 secret words of the service wallet separated by spaces, got ${words.length} word(s). Do not put the wallet address there.`,
+    );
+  }
   return new TonPassportChainService({
     endpoint: env.TON_API_ENDPOINT,
     apiKey: env.TON_API_KEY,
