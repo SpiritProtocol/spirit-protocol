@@ -164,6 +164,19 @@ describe("on-chain passport", () => {
     expect((await api(ctx.app, "POST", `/artworks/${artworkId}/mint/retry`, ctx.adminToken)).status).toBe(409);
   });
 
+  it("shows the toncenter error body, not only the HTTP status", async () => {
+    const httpError = Object.assign(new Error("Request failed with status code 500"), {
+      response: { data: { ok: false, error: "LITE_SERVER_UNKNOWN: cannot apply external message to current state" } },
+    });
+    chain.failNextSend = httpError;
+    const { artworkId } = await approvedArtwork({ telegramId: 7008 });
+    await runWorker(1);
+
+    const { error } = await passportOf(artworkId);
+    expect(error).toContain("status code 500");
+    expect(error).toContain("cannot apply external message");
+  });
+
   it("a sent mint that never lands times out as FAILED", async () => {
     chain.dropMints = true;
     const { artworkId } = await approvedArtwork({ telegramId: 7008 });
