@@ -86,6 +86,21 @@ Read the release spec before starting any v1.2.0 work. For release v1.2.0 the
 registry, passport and sale contracts on TON **testnet** are in scope; mainnet,
 real NFC and everything else in "Out of scope" below still are not.
 
+### On-chain (release v1.2.0, TON testnet)
+
+- Contracts live in `packages/contracts` (Tolk): `SpiritRegistry` (NFT collection, minting),
+  `ArtworkPassport` (one NFT per artwork) and `SpiritSale` (one per contract listing).
+  Contract tests run in `@ton/sandbox`; see `packages/contracts/README.md`.
+- The API talks to the chain only through `apps/api/src/services/passport-chain`
+  (`mock` by default, `ton` with toncenter when `BLOCKCHAIN_MODE=real`). A background chain worker
+  mints passports and syncs owners and sales; the chain decides who holds the NFT, the
+  database keeps the business state.
+- The collector links a TON wallet via TON Connect and `ton_proof`; mainnet wallets are refused.
+- An artwork with a minted passport is sold only through `SpiritSale`; the mock purchase is
+  kept for artworks without a passport (demo data).
+- Secrets (service wallet mnemonic, toncenter key) live only in Railway and GitHub secrets.
+  Never ask for, print or commit the mnemonic.
+
 The `spirit-ba-po` skill in `.claude/skills/` is the Business Analyst / Product Owner
 role for discussing requirements.
 

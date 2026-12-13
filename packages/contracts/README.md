@@ -7,6 +7,7 @@ TON smart contracts of release v1.2.0, written in [Tolk](https://docs.ton.org/la
 | --- | --- | --- |
 | `SpiritRegistry` — the Spirit NFT collection: verifiers, chip bindings, minting | `contracts/registry.tolk` | TEP-62 collection, TEP-64 content, TEP-66 royalty (0%) |
 | `ArtworkPassport` — one NFT per artwork: owner, verification, event chain | `contracts/passport.tolk` | TEP-62 item |
+| `SpiritSale` — one contract per listing: holds the passport, takes the payment, splits it | `contracts/sale.tolk` | TEP-62 `ownership_assigned` receiver |
 | Shared types, errors, amounts | `contracts/common.tolk` | |
 
 ## Commands
@@ -38,6 +39,29 @@ need at least 0.1 TON; the passport keeps 0.05 TON for storage and returns the r
 (`excesses`). Registry role operations return the excess too.
 
 Error codes are in `contracts/common.tolk` and mirrored in `wrappers/constants.ts`.
+
+## Sale contract
+
+The API deploys one `SpiritSale` per listing from the service wallet (0.06 TON). The price, the
+seller, the three payout addresses and their shares are fixed in the initial data and cannot be
+changed; the address is derived from them and a sale id, so the API knows it before deploying.
+
+| State | How it gets there |
+| --- | --- |
+| `AWAITING_NFT` | Deployed; waits for the seller to transfer the passport to it |
+| `ACTIVE` | The passport arrived from the seller (`ownership_assigned` from the expected NFT); excess TON goes back to the seller |
+| `SOLD` | `buy` (op `0x53505301`, or an empty body) with value ≥ price + 0.1 TON |
+| `CANCELLED` | `cancel` from the seller or the Spirit authority; the passport goes back to the seller |
+
+On `buy` the contract, in one transaction, transfers the passport to the buyer and pays
+Spirit `price × spirit_bps / 10000`, the artist `price × artist_bps / 10000` and the seller the
+rest; the change returns to the buyer and 0.05 TON stays for storage. A payment below the
+minimum, a second buyer, or an NFT from the wrong sender or in the wrong state is refunded.
+Shares used by the API: first sale 1200 / 800 bps (12% / 8% / 80%), resale 200 / 200
+(2% / 2% / 96%). Getter: `get_sale_data`.
+
+`wrappers/saleCode.ts` holds the compiled code for the API; `pnpm --filter @spirit/contracts build`
+regenerates it and CI fails if it is out of date.
 
 ## Event chain
 
