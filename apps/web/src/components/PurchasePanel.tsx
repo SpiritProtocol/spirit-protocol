@@ -62,7 +62,9 @@ function ContractPurchase({ listing }: { listing: ListingDto }) {
         </a>{" "}
         on TON testnet: {SHARES[sale.kind]}. Network fee about 0.1 TON on top, the unused part comes back.
       </p>
-      {buyMutation.error && <p className="mt-2 text-xs text-red-500">{errorMessage(buyMutation.error)}</p>}
+      {errorMessage(buyMutation.error) && (
+        <p className="mt-2 text-xs text-red-500">{errorMessage(buyMutation.error)}</p>
+      )}
     </div>
   );
 }

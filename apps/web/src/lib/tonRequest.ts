@@ -1,4 +1,4 @@
-import { CHAIN, UserRejectsError, useTonConnectUI } from "@tonconnect/ui-react";
+import { CHAIN, TonConnectUIError, UserRejectsError, useTonConnectUI } from "@tonconnect/ui-react";
 import type { TonConnectRequestDto } from "@spirit/shared";
 
 export class WalletNotConnectedError extends Error {
@@ -32,8 +32,19 @@ export function useTonRequest() {
   };
 }
 
-export function errorMessage(error: unknown): string {
-  if (error instanceof UserRejectsError) return "You declined the request in the wallet.";
+/**
+ * True when the person closed the wallet window or declined the request.
+ * That is a normal choice, not a failure, so the UI shows nothing for it.
+ */
+export function isWalletCancel(error: unknown): boolean {
+  if (error instanceof UserRejectsError) return true;
+  // The SDK's only signal for "the confirmation window was closed".
+  return error instanceof TonConnectUIError && error.message.includes("Transaction was not sent");
+}
+
+/** Text to show for a failed request, or null when there is nothing to report. */
+export function errorMessage(error: unknown): string | null {
+  if (!error || isWalletCancel(error)) return null;
   if (error instanceof Error && error.message) return error.message;
   return "Something went wrong";
 }

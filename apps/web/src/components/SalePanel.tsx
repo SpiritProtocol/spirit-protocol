@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import type { ArtworkDetailDto, ListingDto } from "@spirit/shared";
 import { apiClient } from "../lib/apiClient";
@@ -52,12 +52,24 @@ export function SalePanel({ artwork }: { artwork: ArtworkDetailDto }) {
   });
 
   const busy = listMutation.isPending || transferMutation.isPending || cancelMutation.isPending;
-  const error = listMutation.error ?? transferMutation.error ?? cancelMutation.error;
+  const error = errorMessage(listMutation.error ?? transferMutation.error ?? cancelMutation.error);
+
+  // A new listing state (pending → on sale → closed) makes old messages stale.
+  const status = listing?.status;
+  const { reset: resetList } = listMutation;
+  const { reset: resetTransfer } = transferMutation;
+  const { reset: resetCancel } = cancelMutation;
+  useEffect(() => {
+    resetList();
+    resetTransfer();
+    resetCancel();
+    setNotice(null);
+  }, [status, resetList, resetTransfer, resetCancel]);
 
   const footer = (
     <>
       {notice && !error && <p className="mt-2 text-xs text-neutral-500">{notice}</p>}
-      {error && <p className="mt-2 text-xs text-red-500">{errorMessage(error)}</p>}
+      {error && <p className="mt-2 text-xs text-red-500">{error}</p>}
     </>
   );
 
